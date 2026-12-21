@@ -130,6 +130,18 @@ A unified CRM system with Supabase as the source of truth:
 - Each run is a `seo_plan_runs` row (queued → running → completed/failed). The Action pulls its data from `/api/seo/plan-runs/[id]/input` and posts `plan.json` to `/api/seo/plan-runs/callback`; both use the `SEO_SHIP_CALLBACK_SECRET` bearer
 - Results land as **draft** plans that need approval. Details: `seo/CLAUDE.md` (Phase 2c)
 
+**MCP endpoint for AI clients** (`app/api/mcp/route.js`, `lib/mcp/`):
+- `POST /api/mcp` serves MCP (mcp-handler 2.x, `@modelcontextprotocol/server` v2, zod 4). Tools in `lib/mcp/tools.js`: GA4 (properties, report, realtime), Search Console (sites, search analytics, URL inspection, sitemaps), CRM reads (search leads, get lead, list tasks), SEO reads (sites, plans). **Read-only for now**; write tools come next
+- Auth (`lib/mcp/auth.js`): bearer `MCP_API_TOKEN` (constant-time; never matches when unset or < 32 chars) or a Supabase access token of an `ADMIN_EMAILS` user (`requireAdmin`). The latter is for the planned claude.ai OAuth connector
+- Connect Claude Code: `claude mcp add --transport http visionary https://visionaryadvance.com/api/mcp --header "Authorization: Bearer <MCP_API_TOKEN>"`
+
+**Google service account, no key, no login** (`lib/google-sa-auth.js`):
+- GA4 / Search Console calls from `lib/mcp/google-data.js` run as `mcp-analytics@analytics-456605.iam.gserviceaccount.com` through Workload Identity Federation: the Vercel OIDC token is exchanged at Google STS, then impersonates the service account. Nothing expires and no Workspace reauth applies
+- GCP (project `analytics-456605`, number 557805621987): pool `vercel`, provider `vercel`, issuer `https://oidc.vercel.com/visionary-advance`, accepting only project `visionary-advance` in **production and development** (previews excluded, so a PR branch cannot use it)
+- Locally, `vercel env pull` writes `VERCEL_OIDC_TOKEN` (development, about 12 h)
+- The service account sees only properties shared with it: add it as Viewer in GA4 and as a user in Search Console
+- The older reports (`lib/ga4.js`, `lib/search-console.js`) still use the per-admin Google OAuth token in `google_oauth`
+
 **UTM Tracking** (`lib/utm.js`):
 - Captures utm_source, utm_medium, utm_campaign, utm_term, utm_content
 - Extracts from URL params, cookies, and request headers
@@ -237,6 +249,10 @@ The app uses a conditional layout system via `Components/ConditionalLayout.jsx`:
 - `GITHUB_DEVOPS_TOKEN` (fine-grained PAT, Visionary-Advance org, all repos: Pull requests R/W, Contents R/W, Commit statuses R, Deployments R). Without it Approvals is review-only
 - `GITHUB_WEBHOOK_SECRET` (org webhook → `/api/github/webhook`, Pull requests events). The route fails closed without it
 - Claude chat starts its Action with `GITHUB_SEO_DISPATCH_TOKEN` (Actions: write), or `GITHUB_CLAUDE_DISPATCH_TOKEN` if set. Optional `CLAUDE_CHAT_WORKFLOW_REPO` / `CLAUDE_CHAT_WORKFLOW_REF` (default `Visionary-Advance/visionary-advance` / `main`)
+
+**MCP endpoint / Google service account**:
+- `MCP_API_TOKEN` (random, 32+ chars; bearer for `/api/mcp`, production only)
+- `GCP_PROJECT_NUMBER` (557805621987) and `GCP_SERVICE_ACCOUNT_EMAIL` (production and development). Optional `GCP_WORKLOAD_IDENTITY_POOL_ID` / `GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID` (default `vercel`)
 
 **Optional**:
 - `PAGESPEED_API_KEY` (Google PageSpeed API, falls back to anonymous if not set)
