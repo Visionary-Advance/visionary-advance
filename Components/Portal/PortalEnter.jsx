@@ -26,8 +26,8 @@ export default function PortalEnter() {
   if (error?.status === 410) {
     return (
       <PortalCard title="This link no longer works">
-        <p role="alert" className="text-zinc-700">It has expired or was already used. You can get a new one in a few seconds.</p>
-        <a href="/portal" className={`${primaryButton} mt-6`}>Get a new link</a>
+        <p role="alert" className="text-zinc-700">It has expired or was already used. You can still sign in with the email address we invited.</p>
+        <a href="/portal" className={`${primaryButton} mt-6`}>Sign in with a code</a>
       </PortalCard>
     )
   }

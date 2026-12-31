@@ -16,7 +16,7 @@ export function FileIcon({ type, className }) {
   return <Icon className={className} aria-hidden />
 }
 
-export default function PortalFiles({ businessName, email }) {
+export default function PortalFiles({ businessName, email, memberId, businesses }) {
   const [files, setFiles] = useState(null)
   const [notes, setNotes] = useState([])
   const [folder, setFolder] = useState('photos')
@@ -64,12 +64,29 @@ export default function PortalFiles({ businessName, email }) {
     window.location.reload()
   }
 
+  async function openBusiness(id) {
+    try {
+      await portalApi('/api/portal/switch', 'POST', { memberId: id })
+      window.location.reload()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-medium text-zinc-600">Visionary Advance</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight break-words sm:text-3xl">Files for {businessName}</h1>
+          {businesses.length > 1 && (
+            <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-700">
+              Business
+              <select value={memberId} disabled={uploads.busy} onChange={(e) => openBusiness(e.target.value)} className="min-h-11 max-w-full rounded-lg border border-zinc-400 bg-white px-3 text-base">
+                {businesses.map((b) => <option key={b.memberId} value={b.memberId}>{b.name}</option>)}
+              </select>
+            </label>
+          )}
         </div>
         <button type="button" onClick={signOut} title={email} className={`min-h-11 shrink-0 rounded px-2 text-sm font-medium text-zinc-700 underline cursor-pointer ${ring}`}>
           Sign out
