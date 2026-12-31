@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as tus from 'tus-js-client'
-import { fileProblem } from '@/lib/portal-shared'
+import { fileProblem, photoProblem } from '@/lib/portal-shared'
 
 const PARALLEL = 3
 const THUMB_PX = 480
@@ -92,7 +92,7 @@ export function useUploads(api) {
     }
 
     async function run(job) {
-      const { key, file, folder } = job
+      const { key, file, folder, postId } = job
       patch(key, { state: 'sending', error: null })
       try {
         if (!job.sent) {
@@ -106,7 +106,7 @@ export function useUploads(api) {
             })
           } else {
             const thumb = await makeThumb(file)
-            job.slot = await apiRef.current.start({ name: file.name, size: file.size, type: typeOf(file), folder, thumb: !!thumb })
+            job.slot = await apiRef.current.start({ name: file.name, size: file.size, type: typeOf(file), folder, postId, thumb: !!thumb })
             if (thumb && job.slot.thumbUploadUrl) {
               await fetch(job.slot.thumbUploadUrl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: thumb }).catch(() => {})
             }
@@ -126,11 +126,12 @@ export function useUploads(api) {
     }
   }, [])
 
-  const add = useCallback((files, folder) => {
+  // postId: these are photos for that Google post.
+  const add = useCallback((files, folder, postId) => {
     const next = [...files].map((file) => {
       const key = crypto.randomUUID()
-      const problem = fileProblem(file)
-      if (!problem) queue.current.push({ key, file, folder })
+      const problem = (postId ? photoProblem : fileProblem)(file)
+      if (!problem) queue.current.push({ key, file, folder, postId })
       return { key, name: file.name, size: file.size, progress: 0, state: problem ? 'rejected' : 'waiting', error: problem }
     })
     setItems((all) => [...all, ...next])

@@ -77,6 +77,7 @@ after(async () => {
     const { data } = await db.storage.from('client-files').list(id, { limit: 100 })
     if (data?.length) ok(await db.storage.from('client-files').remove(data.map((f) => `${id}/${f.name}`)))
     ok(await db.from('client_portal_files').delete().eq('business_id', id))
+    ok(await db.from('client_portal_posts').delete().eq('business_id', id))
     ok(await db.from('crm_businesses').delete().eq('id', id))
   }
 })
@@ -145,7 +146,7 @@ test('login gives the same answer for unknown addresses', async () => {
 test('signed-out and forged sessions are refused everywhere', async () => {
   const id = crypto.randomUUID()
   for (const client of [null, { cookie: 'forged' }]) {
-    for (const [path, method] of [['files', 'GET'], [`files/${id}`, 'DELETE'], [`files/${id}`, 'PATCH'], ['uploads', 'POST'], [`uploads/${id}`, 'POST'], ['notes', 'POST'], ['notify', 'POST'], ['switch', 'POST']]) {
+    for (const [path, method] of [['files', 'GET'], [`files/${id}`, 'DELETE'], [`files/${id}`, 'PATCH'], ['uploads', 'POST'], [`uploads/${id}`, 'POST'], ['notes', 'POST'], ['notify', 'POST'], ['switch', 'POST'], ['posts', 'POST'], [`posts/${id}`, 'PATCH'], [`posts/${id}`, 'DELETE']]) {
       assert.equal((await call(client, `/api/portal/${path}`, method, method === 'GET' ? undefined : {})).status, 401, `${method} ${path}`)
     }
   }
@@ -153,7 +154,7 @@ test('signed-out and forged sessions are refused everywhere', async () => {
 
 test('a client session does not open admin routes or the cron', async () => {
   const base = `/api/crm/portal/${A.business.id}`
-  for (const [path, method] of [['', 'GET'], ['/members', 'POST'], ['/members', 'DELETE'], ['/uploads', 'POST'], ['/uploads', 'PATCH'], ['/files', 'DELETE'], ['/seen', 'POST'], ['/notify', 'POST']]) {
+  for (const [path, method] of [['', 'GET'], ['/members', 'POST'], ['/members', 'DELETE'], ['/uploads', 'POST'], ['/uploads', 'PATCH'], ['/files', 'DELETE'], ['/seen', 'POST'], ['/notify', 'POST'], ['/posts', 'PATCH'], ['/posts', 'DELETE']]) {
     assert.equal((await call(A, base + path, method, method === 'GET' ? undefined : {})).status, 401, `${method} ${path}`)
   }
   assert.notEqual((await call(A, '/api/cron/client-portal')).status, 200)
@@ -215,8 +216,50 @@ test('notes stay with their business', async () => {
   assert.equal((await call(A, '/api/portal/notes', 'POST', { body: '  ' })).status, 400)
 })
 
+test('Google posts: photos, edits and deletes stay with their business', async () => {
+  const good = { kind: 'project', title: 'Cedar fence', location: 'South Eugene', details: 'Replaced 80 feet.', quote: 'Great work', starts_on: '2026-12-01' }
+  const { status, body: { id } } = await call(A, '/api/portal/posts', 'POST', { ...good, businessId: B.business.id, posted_at: '2026-01-01' })
+  assert.equal(status, 200)
+  const photo = { name: 'fence.JPG', size: 5, type: 'image/jpeg', postId: id }
+  const { body: slot } = await call(A, '/api/portal/uploads', 'POST', { ...photo, folder: 'logos' })
+  await send(slot, Buffer.from('hello'))
+  assert.equal((await call(A, `/api/portal/uploads/${slot.id}`, 'POST')).status, 200)
+
+  const mine = (await call(A, '/api/portal/files')).body
+  assert.equal(mine.files.some((f) => f.id === slot.id), false)
+  assert.equal(mine.posts.length, 1)
+  assert.equal(mine.posts[0].posted_at, null)
+  assert.equal('seen_at' in mine.posts[0], false)
+  assert.equal('seen_at' in mine.posts[0].photos[0], false)
+  assert.deepEqual(mine.posts[0].photos.map((f) => [f.id, f.folder]), [[slot.id, 'photos']])
+
+  assert.equal((await call(B, '/api/portal/files')).body.posts.length, 0)
+  assert.equal((await call(B, `/api/portal/posts/${id}`, 'PATCH', good)).status, 404)
+  assert.equal((await call(B, `/api/portal/posts/${id}`, 'DELETE')).status, 404)
+  assert.equal((await call(B, '/api/portal/uploads', 'POST', photo)).status, 404)
+  assert.equal((await call(A, '/api/portal/uploads', 'POST', { ...photo, postId: 'x' })).status, 404)
+  assert.equal((await call(A, '/api/portal/uploads', 'POST', { ...photo, name: 'fence.heic' })).status, 400)
+
+  assert.equal((await call(A, `/api/portal/posts/${id}`, 'PATCH', { ...good, title: 'Cedar gate' })).status, 200)
+  // Once it is on Google the client can no longer change it.
+  ok(await db.from('client_portal_posts').update({ posted_at: new Date().toISOString() }).eq('id', id))
+  assert.equal((await call(A, `/api/portal/posts/${id}`, 'PATCH', good)).status, 404)
+  assert.equal((await call(A, `/api/portal/posts/${id}`, 'DELETE')).status, 404)
+  assert.equal((await call(A, '/api/portal/uploads', 'POST', photo)).status, 404)
+  ok(await db.from('client_portal_posts').update({ posted_at: null }).eq('id', id))
+  assert.equal((await call(A, `/api/portal/posts/${id}`, 'DELETE')).status, 200)
+  assert.ok((await db.storage.from('client-files').info(slot.path)).error)
+})
+
+test('Google posts: missing or bad details are refused', async () => {
+  const offer = { kind: 'offer', title: '10% off', details: 'Decks', starts_on: '2026-12-01', ends_on: '2026-12-31' }
+  for (const bad of [{ kind: 'x' }, { title: ' ' }, { title: 'x'.repeat(101) }, { details: '' }, { kind: 'project' }, { ends_on: '' }, { ends_on: '2026-11-30' }, { starts_on: '2026-02-31' }]) {
+    assert.equal((await call(A, '/api/portal/posts', 'POST', { ...offer, ...bad })).status, 400, JSON.stringify(bad))
+  }
+})
+
 test('the public key reads none of the portal or SEO plan tables', async () => {
-  for (const t of ['client_portal_members', 'client_portal_links', 'client_portal_codes', 'client_portal_sessions', 'client_portal_files', 'client_portal_notes', 'seo_plans', 'seo_plan_tasks']) {
+  for (const t of ['client_portal_members', 'client_portal_links', 'client_portal_codes', 'client_portal_sessions', 'client_portal_files', 'client_portal_notes', 'client_portal_posts', 'seo_plans', 'seo_plan_tasks']) {
     assert.ok((await anon.from(t).select('*').limit(1)).error, t)
   }
   // The service role still works for SEO.

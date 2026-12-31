@@ -3325,9 +3325,9 @@
     "semantic_hash": ""
   },
   "claude.md": {
-    "mtime": 1798746915.502241,
-    "seen": 1798747077.311472,
-    "ast_hash": "dcc8e0a9367ce5f294a6bc66af10a381",
+    "mtime": 1798759453.7227716,
+    "seen": 1798759495.5384953,
+    "ast_hash": "71de163ff9222b14acde685933ed3a37",
     "semantic_hash": ""
   },
   "Components/Admin/AdminScrollRestore.jsx": {
@@ -3895,9 +3895,9 @@
     "semantic_hash": ""
   },
   "Components/CRM/Portal/BusinessFiles.jsx": {
-    "mtime": 1798740899.2264423,
-    "seen": 1798740975.3930106,
-    "ast_hash": "bea5d03a672ff3f37ae76db5bdb0bee4",
+    "mtime": 1798759453.7217705,
+    "seen": 1798759495.5378323,
+    "ast_hash": "5ec3902c791142d3359f983b78612dbf",
     "semantic_hash": ""
   },
   "Components/Portal/PortalCard.jsx": {
@@ -3913,9 +3913,9 @@
     "semantic_hash": ""
   },
   "Components/Portal/PortalFiles.jsx": {
-    "mtime": 1798746915.5012405,
-    "seen": 1798747077.3109777,
-    "ast_hash": "d61c183a61acd334cd72080a53376b68",
+    "mtime": 1798759453.72077,
+    "seen": 1798759495.5379121,
+    "ast_hash": "27306250e4261512c89a9832d5285a06",
     "semantic_hash": ""
   },
   "Components/Portal/PortalLogin.jsx": {
@@ -3937,9 +3937,9 @@
     "semantic_hash": ""
   },
   "Components/Portal/useUploads.js": {
-    "mtime": 1798568527.1879573,
-    "seen": 1798568600.361497,
-    "ast_hash": "7b0fa7af610ea2bb3846afd7b9b96d43",
+    "mtime": 1798759453.717472,
+    "seen": 1798759495.537919,
+    "ast_hash": "b61897902a77f3fa4ca5d1ef822c98cb",
     "semantic_hash": ""
   },
   "app/api/crm/portal/[businessId]/files/route.js": {
@@ -3955,9 +3955,9 @@
     "semantic_hash": ""
   },
   "app/api/crm/portal/[businessId]/route.js": {
-    "mtime": 1798568183.5418036,
-    "seen": 1798568600.3615918,
-    "ast_hash": "1663a88490add7b4fdde4ea507425de4",
+    "mtime": 1798759367.2826161,
+    "seen": 1798759495.538048,
+    "ast_hash": "0b109eab0167133ebd37e2c8a483ca50",
     "semantic_hash": ""
   },
   "app/api/crm/portal/[businessId]/seen/route.js": {
@@ -3991,9 +3991,9 @@
     "semantic_hash": ""
   },
   "app/api/portal/files/route.js": {
-    "mtime": 1798568183.0402057,
-    "seen": 1798568600.3616657,
-    "ast_hash": "1c048e0afcfffe632f77a6537dcd1507",
+    "mtime": 1798759367.2637868,
+    "seen": 1798759495.538144,
+    "ast_hash": "3785f9e6cef9ce4587bd8a877d4ed0b6",
     "semantic_hash": ""
   },
   "app/api/portal/login/route.js": {
@@ -4057,15 +4057,15 @@
     "semantic_hash": ""
   },
   "lib/portal-shared.js": {
-    "mtime": 1798568182.5367832,
-    "seen": 1798568600.361791,
-    "ast_hash": "d2e16868738e7e20508bfc7f31a19d59",
+    "mtime": 1798759367.088188,
+    "seen": 1798759495.5383117,
+    "ast_hash": "e37030b68c26d72ecdf85d13f9479155",
     "semantic_hash": ""
   },
   "lib/portal.js": {
-    "mtime": 1798746915.494511,
-    "seen": 1798747077.3113213,
-    "ast_hash": "1c1af6cf80973efe1425ba7de96094b2",
+    "mtime": 1798759367.1413698,
+    "seen": 1798759495.5383127,
+    "ast_hash": "a6a276aedbe946687f6d444ed0ee0c2c",
     "semantic_hash": ""
   },
   "migrations/014_client_portal.sql": {
@@ -4081,9 +4081,9 @@
     "semantic_hash": ""
   },
   "tests/client-portal.test.mjs": {
-    "mtime": 1798746915.50324,
-    "seen": 1798747077.311454,
-    "ast_hash": "dd137191f4c8868f0ea1a8d00959598f",
+    "mtime": 1798759453.7217705,
+    "seen": 1798759495.5384746,
+    "ast_hash": "712b37e636974fbbeef5ef33ea117564",
     "semantic_hash": ""
   },
   "app/api/crm/portal/[businessId]/notify/route.js": {
@@ -4108,6 +4108,48 @@
     "mtime": 1798746915.4259677,
     "seen": 1798747077.3113742,
     "ast_hash": "0e37f5c58552d25f42538ddbbe8d0b1b",
+    "semantic_hash": ""
+  },
+  "Components/CRM/Portal/BusinessPosts.jsx": {
+    "mtime": 1798760738.6518424,
+    "seen": 1798760763.7083292,
+    "ast_hash": "8dc934edffca1073322bf08c58f02334",
+    "semantic_hash": ""
+  },
+  "Components/Portal/DeleteButton.jsx": {
+    "mtime": 1798759453.6030636,
+    "seen": 1798759495.5379083,
+    "ast_hash": "9bca5fae577838cfda7a9b3f611dfcf4",
+    "semantic_hash": ""
+  },
+  "Components/Portal/PortalPosts.jsx": {
+    "mtime": 1798759453.6261833,
+    "seen": 1798759495.5379145,
+    "ast_hash": "0c4f963056ade89443453a756d4c9761",
+    "semantic_hash": ""
+  },
+  "app/api/crm/portal/[businessId]/posts/route.js": {
+    "mtime": 1798759367.2452583,
+    "seen": 1798759495.5380464,
+    "ast_hash": "8686fb61e332b760fd5e06f9237c43a4",
+    "semantic_hash": ""
+  },
+  "app/api/portal/posts/[id]/route.js": {
+    "mtime": 1798759367.2262187,
+    "seen": 1798759495.5381498,
+    "ast_hash": "514f0f9a192ee7885819d38382eaef58",
+    "semantic_hash": ""
+  },
+  "app/api/portal/posts/route.js": {
+    "mtime": 1798759367.2071974,
+    "seen": 1798759495.538151,
+    "ast_hash": "350cd5e14182e38d9dc0856cfb95eb03",
+    "semantic_hash": ""
+  },
+  "migrations/017_portal_google_posts.sql": {
+    "mtime": 1798759367.0696552,
+    "seen": 1798759495.5383725,
+    "ast_hash": "3a283c591fc3dd62171c5dc1a55924da",
     "semantic_hash": ""
   },
   "package-lock.json": {
