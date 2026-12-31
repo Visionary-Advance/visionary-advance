@@ -13,6 +13,7 @@ function isExcludedPath(pathname) {
   return (
     pathname.startsWith('/admin') ||
     pathname === '/login' ||
+    pathname.startsWith('/portal') ||
     pathname.startsWith('/connect-') ||
     pathname.startsWith('/square')
   )

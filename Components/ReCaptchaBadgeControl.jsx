@@ -15,7 +15,7 @@ export default function ReCaptchaBadgeControl() {
   const pathname = usePathname()
 
   useEffect(() => {
-    const hide = pathname?.startsWith('/admin') || pathname === '/login'
+    const hide = pathname?.startsWith('/admin') || pathname?.startsWith('/portal') || pathname === '/login'
     let el = document.getElementById(STYLE_ID)
 
     if (hide && !el) {

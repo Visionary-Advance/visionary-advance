@@ -1,6 +1,5 @@
 {
   "1": "InstantSiteFlow.jsx",
-  "2": "002_crm_premium_features.sql",
   "3": "leads/[id]/page.js",
   "10": "20260201_seo_tables.sql",
   "12": "logActivity",
@@ -16,7 +15,6 @@
   "35": "businesses.js",
   "36": "@supabase/supabase-js",
   "37": "lib/sanity.js",
-  "39": "useAdminAuth",
   "41": "app/blog/[slug]/page.jsx",
   "45": "local/route.js",
   "50": "square-auth.js",

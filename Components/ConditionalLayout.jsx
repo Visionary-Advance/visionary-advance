@@ -20,8 +20,9 @@ export default function ConditionalLayout({ children }) {
   const isAdminPage = pathname?.startsWith('/admin');
   const isLoginPage = pathname === '/login';
   const isHomePage = pathname === '/';
+  const isPortalPage = pathname?.startsWith('/portal');
 
-  const hideLayout = isLandingPage || isAdminPage || isLoginPage;
+  const hideLayout = isLandingPage || isAdminPage || isLoginPage || isPortalPage;
 
   return (
     <>
