@@ -35,6 +35,13 @@ async function makeLink(memberId, ms = 60_000) {
   return token
 }
 
+async function makeCode(email, code, extra = {}) {
+  const id = crypto.randomUUID()
+  ok(await db.from('client_portal_codes').insert({ id, email, code_hash: sha(`${id}:${code}`), expires_at: new Date(Date.now() + 60_000).toISOString(), ...extra }))
+  return id
+}
+const tryCode = (email, code) => call(null, '/api/portal/code', 'POST', { email, code })
+
 async function makeClient(label) {
   const business = ok(await db.from('crm_businesses').insert({ name: `ZZ portal test ${label}` }).select().single())
   businesses.push(business.id)
@@ -65,6 +72,7 @@ async function upload(client, name, bytes) {
 before(async () => { [A, B] = await Promise.all([makeClient('a'), makeClient('b')]) })
 
 after(async () => {
+  ok(await db.from('client_portal_codes').delete().like('email', 'portal-test-%@example.com'))
   for (const id of businesses) {
     const { data } = await db.storage.from('client-files').list(id, { limit: 100 })
     if (data?.length) ok(await db.storage.from('client-files').remove(data.map((f) => `${id}/${f.name}`)))
@@ -88,6 +96,46 @@ test('links work once, expire, and only one of two clicks wins', async () => {
   assert.equal((await enter({ a: 1 })).status, 410)
 })
 
+test('codes: right one signs in for 30 days, once', async () => {
+  await makeCode(A.member.email, '012345')
+  assert.equal((await tryCode(B.member.email, '012345')).status, 401)
+  const r = await tryCode(` ${A.member.email.toUpperCase()} `, '012 345')
+  assert.equal(r.status, 200)
+  assert.match(r.res.headers.get('set-cookie'), /Max-Age=2592000/)
+  assert.match(r.res.headers.get('set-cookie'), /HttpOnly/i)
+  assert.equal((await tryCode(A.member.email, '012345')).status, 401)
+})
+
+test('codes: expired, replaced and malformed ones are refused', async () => {
+  await makeCode(A.member.email, '111111', { expires_at: new Date(Date.now() - 1000).toISOString() })
+  assert.equal((await tryCode(A.member.email, '111111')).status, 401)
+  await makeCode(A.member.email, '222222', { created_at: new Date(Date.now() - 5000).toISOString() })
+  await makeCode(A.member.email, '333333')
+  assert.equal((await tryCode(A.member.email, '222222')).status, 401)
+  for (const bad of ['', '33333', null, { a: 1 }, ['333333', '1']]) assert.equal((await tryCode(A.member.email, bad)).status, 401)
+  assert.equal((await tryCode('nobody-here@example.com', '333333')).status, 401)
+})
+
+test('codes: five wrong tries lock it, even all at once', async () => {
+  const id = await makeCode(B.member.email, '444444')
+  await Promise.all(Array.from({ length: 12 }, () => tryCode(B.member.email, '000000')))
+  const { attempts } = ok(await db.from('client_portal_codes').select('attempts').eq('id', id).single())
+  assert.ok(attempts >= 1 && attempts <= 5, `attempts ${attempts}`)
+  for (let i = attempts; i < 5; i++) await tryCode(B.member.email, '000000')
+  assert.equal((await tryCode(B.member.email, '444444')).status, 401)
+})
+
+test('switching works only between businesses the same email was invited to', async () => {
+  const session = { cookie: A.cookie }
+  assert.equal((await call(session, '/api/portal/switch', 'POST', { memberId: B.member.id })).status, 404)
+  const second = ok(await db.from('client_portal_members').insert({ business_id: B.business.id, email: A.member.email }).select().single())
+  assert.equal((await call(session, '/api/portal/switch', 'POST', { memberId: second.id })).status, 200)
+  const { body: slot } = await call(session, '/api/portal/uploads', 'POST', { name: 'x.txt', size: 5, folder: 'other' })
+  assert.ok(slot.path.startsWith(`${B.business.id}/`))
+  assert.equal((await call(session, '/api/portal/switch', 'POST', { memberId: A.member.id })).status, 200)
+  ok(await db.from('client_portal_members').delete().eq('id', second.id))
+})
+
 test('login gives the same answer for unknown addresses', async () => {
   const r = await call(null, '/api/portal/login', 'POST', { email: 'nobody-here@example.com' })
   assert.equal(r.status, 200)
@@ -97,7 +145,7 @@ test('login gives the same answer for unknown addresses', async () => {
 test('signed-out and forged sessions are refused everywhere', async () => {
   const id = crypto.randomUUID()
   for (const client of [null, { cookie: 'forged' }]) {
-    for (const [path, method] of [['files', 'GET'], [`files/${id}`, 'DELETE'], [`files/${id}`, 'PATCH'], ['uploads', 'POST'], [`uploads/${id}`, 'POST'], ['notes', 'POST'], ['notify', 'POST']]) {
+    for (const [path, method] of [['files', 'GET'], [`files/${id}`, 'DELETE'], [`files/${id}`, 'PATCH'], ['uploads', 'POST'], [`uploads/${id}`, 'POST'], ['notes', 'POST'], ['notify', 'POST'], ['switch', 'POST']]) {
       assert.equal((await call(client, `/api/portal/${path}`, method, method === 'GET' ? undefined : {})).status, 401, `${method} ${path}`)
     }
   }
@@ -168,7 +216,7 @@ test('notes stay with their business', async () => {
 })
 
 test('the public key reads none of the portal or SEO plan tables', async () => {
-  for (const t of ['client_portal_members', 'client_portal_links', 'client_portal_sessions', 'client_portal_files', 'client_portal_notes', 'seo_plans', 'seo_plan_tasks']) {
+  for (const t of ['client_portal_members', 'client_portal_links', 'client_portal_codes', 'client_portal_sessions', 'client_portal_files', 'client_portal_notes', 'seo_plans', 'seo_plan_tasks']) {
     assert.ok((await anon.from(t).select('*').limit(1)).error, t)
   }
   // The service role still works for SEO.

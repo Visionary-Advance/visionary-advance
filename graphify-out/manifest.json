@@ -3325,9 +3325,9 @@
     "semantic_hash": ""
   },
   "claude.md": {
-    "mtime": 1798740899.2264423,
-    "seen": 1798740975.3934479,
-    "ast_hash": "ba6f135d1736b1086fb2910e976ca8a9",
+    "mtime": 1798746915.502241,
+    "seen": 1798747077.311472,
+    "ast_hash": "dcc8e0a9367ce5f294a6bc66af10a381",
     "semantic_hash": ""
   },
   "Components/Admin/AdminScrollRestore.jsx": {
@@ -3907,21 +3907,21 @@
     "semantic_hash": ""
   },
   "Components/Portal/PortalEnter.jsx": {
-    "mtime": 1798568297.566204,
-    "seen": 1798568600.361493,
-    "ast_hash": "5057f53831b518f0a755bd7c68cf0c6d",
+    "mtime": 1798746915.5012405,
+    "seen": 1798747077.3109763,
+    "ast_hash": "4fd43a4d46e4ac0db53fac048730adcd",
     "semantic_hash": ""
   },
   "Components/Portal/PortalFiles.jsx": {
-    "mtime": 1798568297.6501904,
-    "seen": 1798568600.3614936,
-    "ast_hash": "bfd291107582cf75e3c6781949415f41",
+    "mtime": 1798746915.5012405,
+    "seen": 1798747077.3109777,
+    "ast_hash": "d61c183a61acd334cd72080a53376b68",
     "semantic_hash": ""
   },
   "Components/Portal/PortalLogin.jsx": {
-    "mtime": 1798568297.4829724,
-    "seen": 1798568600.3614945,
-    "ast_hash": "2c2c2745236234e5c42d6f315a56e255",
+    "mtime": 1798746915.5280337,
+    "seen": 1798747077.3109791,
+    "ast_hash": "0b4b3884d73d4c1d45342756d5d8033f",
     "semantic_hash": ""
   },
   "Components/Portal/UploadList.jsx": {
@@ -3979,9 +3979,9 @@
     "semantic_hash": ""
   },
   "app/api/portal/enter/route.js": {
-    "mtime": 1798568182.8748958,
-    "seen": 1798568600.361664,
-    "ast_hash": "b847d9d3ed5ff8b280c982a6610644ec",
+    "mtime": 1798747019.583888,
+    "seen": 1798747077.3111744,
+    "ast_hash": "83b0ef828757c7a4c7f5d40279e29cc4",
     "semantic_hash": ""
   },
   "app/api/portal/files/[id]/route.js": {
@@ -3997,9 +3997,9 @@
     "semantic_hash": ""
   },
   "app/api/portal/login/route.js": {
-    "mtime": 1798568182.7847393,
-    "seen": 1798568600.3616664,
-    "ast_hash": "dc55fdece93de6fbadf3ac714e70debe",
+    "mtime": 1798746915.500235,
+    "seen": 1798747077.311178,
+    "ast_hash": "12b60ed5918b51efd1dd3c2722a2f49c",
     "semantic_hash": ""
   },
   "app/api/portal/logout/route.js": {
@@ -4045,15 +4045,15 @@
     "semantic_hash": ""
   },
   "app/portal/page.js": {
-    "mtime": 1798568297.1407392,
-    "seen": 1798568600.3617334,
-    "ast_hash": "31fdf5cca23bd39584bd6e416d2c098c",
+    "mtime": 1798746915.500235,
+    "seen": 1798747077.3112566,
+    "ast_hash": "d029a39a4c5f983953d4afb1efea1a29",
     "semantic_hash": ""
   },
   "lib/portal-route.js": {
-    "mtime": 1798568182.7028482,
-    "seen": 1798568600.3617902,
-    "ast_hash": "633f527acf49ec73ef1217cbe59bf7ba",
+    "mtime": 1798746915.496016,
+    "seen": 1798747077.3113196,
+    "ast_hash": "49701aad033122bbd581a399fec13cf7",
     "semantic_hash": ""
   },
   "lib/portal-shared.js": {
@@ -4063,9 +4063,9 @@
     "semantic_hash": ""
   },
   "lib/portal.js": {
-    "mtime": 1798740899.2254503,
-    "seen": 1798740975.3933241,
-    "ast_hash": "feefe5f5be2963081c97e78b32a8849a",
+    "mtime": 1798746915.494511,
+    "seen": 1798747077.3113213,
+    "ast_hash": "1c1af6cf80973efe1425ba7de96094b2",
     "semantic_hash": ""
   },
   "migrations/014_client_portal.sql": {
@@ -4081,15 +4081,33 @@
     "semantic_hash": ""
   },
   "tests/client-portal.test.mjs": {
-    "mtime": 1798740899.2274528,
-    "seen": 1798740975.3934324,
-    "ast_hash": "b8cb048cb0c995c753e8d06f8636fa1b",
+    "mtime": 1798746915.50324,
+    "seen": 1798747077.311454,
+    "ast_hash": "dd137191f4c8868f0ea1a8d00959598f",
     "semantic_hash": ""
   },
   "app/api/crm/portal/[businessId]/notify/route.js": {
     "mtime": 1798740899.2711823,
     "seen": 1798740975.3931446,
     "ast_hash": "f1f1e957d1525ef62a5b922e07329ef9",
+    "semantic_hash": ""
+  },
+  "app/api/portal/code/route.js": {
+    "mtime": 1798747019.5933592,
+    "seen": 1798747077.3111672,
+    "ast_hash": "0a08716e4f0f099ef15df817afac1406",
+    "semantic_hash": ""
+  },
+  "app/api/portal/switch/route.js": {
+    "mtime": 1798747019.6004212,
+    "seen": 1798747077.311182,
+    "ast_hash": "72fd6ad9209a47b198f80d01ed2a43d1",
+    "semantic_hash": ""
+  },
+  "migrations/016_portal_login_codes.sql": {
+    "mtime": 1798746915.4259677,
+    "seen": 1798747077.3113742,
+    "ast_hash": "0e37f5c58552d25f42538ddbbe8d0b1b",
     "semantic_hash": ""
   },
   "package-lock.json": {

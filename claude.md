@@ -144,14 +144,14 @@ A unified CRM system with Supabase as the source of truth:
 
 **Client portal** (`lib/portal.js`, `/portal`, Files section on `/admin/crm/businesses/[id]`):
 - Clients send photos, logos, documents, notes and links; we can share files back. Everything belongs to a `crm_businesses` row
-- Sign-in is an emailed one-time link, then a 30-day httpOnly `va_portal` cookie. **Portal people are not Supabase Auth users**: WaaS shares this database and turns every auth user into a customer. Access comes only from `client_portal_members` (the Invite button), never from CRM contact emails
+- Clients sign in with an emailed 6-digit code (15 min, 5 tries, 3 codes per 15 min and 20 per day per address); invite emails carry a one-time link instead. Both set a 30-day httpOnly `va_portal` cookie. Someone invited to several businesses switches between them with the picker. **Portal people are not Supabase Auth users**: WaaS shares this database and turns every auth user into a customer. Access comes only from `client_portal_members` (the Invite button), never from CRM contact emails
 - Portal routes use `portalRoute()`, admin routes `adminPortalRoute()` (both in `lib/portal-route.js`). Take the business id from the session, never from the request
 - Files sit in the private `client-files` bucket. The browser uploads straight to storage with a signed, resumable (TUS) upload; the row stays `pending` until `finishUpload()` finds the object. Links to view files last one hour
 - 50 MB per file, the Supabase Free plan maximum. To raise it, change the Supabase storage setting, the bucket limit and `MAX_FILE_BYTES` in `lib/portal-shared.js`
 - One push + n8n alert per batch clients send (`notifyNewItems()`), one email to everyone with access per batch we share (`notifySharedFiles()`). `/api/cron/client-portal` (every 15 min) covers tabs closed early and clears abandoned uploads
 - A business with portal files can't be deleted until its files are
 - Tests: `tests/client-portal.test.mjs` (run steps at the top; it uses the real database and cleans up). `PORTAL_MUTE_ALERTS=1` turns off push and Telegram locally
-- Migration `migrations/014_client_portal.sql` (applied 2026-12-29). The older `portal_*` tables are empty and unrelated
+- Migration `migrations/014_client_portal.sql` (applied 2026-12-29), `migrations/016_portal_login_codes.sql` (applied 2026-12-31). The older `portal_*` tables are empty and unrelated
 
 **UTM Tracking** (`lib/utm.js`):
 - Captures utm_source, utm_medium, utm_campaign, utm_term, utm_content
