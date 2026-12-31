@@ -10,7 +10,7 @@ export default function ReCaptchaScript() {
   const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_KEY
   const pathname = usePathname()
 
-  if (!siteKey || pathname?.startsWith('/admin')) {
+  if (!siteKey || pathname?.startsWith('/admin') || pathname?.startsWith('/portal')) {
     return null
   }
 

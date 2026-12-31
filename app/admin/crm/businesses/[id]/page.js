@@ -8,6 +8,7 @@ import InvoiceList from '@/Components/CRM/Stripe/InvoiceList'
 import ProjectCard from '@/Components/CRM/Projects/ProjectCard'
 import ProjectForm from '@/Components/CRM/Projects/ProjectForm'
 import ProposalCard from '@/Components/CRM/Proposals/ProposalCard'
+import BusinessFiles from '@/Components/CRM/Portal/BusinessFiles'
 
 export default function BusinessDetailPage({ params }) {
   const { id } = use(params)
@@ -493,6 +494,8 @@ export default function BusinessDetailPage({ params }) {
           </div>
         </div>
       </div>
+
+      <BusinessFiles businessId={id} businessName={business.name} contacts={business.contacts} />
 
       {/* Business Operations */}
       <div className="grid gap-6 lg:grid-cols-2">

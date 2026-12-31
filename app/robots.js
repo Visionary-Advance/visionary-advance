@@ -18,6 +18,7 @@ export default function robots() {
           '/connect-facebook',
           '/square/',
           '/proposals/',
+          '/portal',
         ],
       },
     ],
