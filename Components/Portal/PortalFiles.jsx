@@ -1,14 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Download, FileText, Film, Image as ImageIcon, Trash2, Upload } from 'lucide-react'
+import { Download, FileText, Film, Image as ImageIcon, Upload } from 'lucide-react'
 import { FOLDERS, MAX_FILE_BYTES, MAX_FILE_NOTE_CHARS, MAX_NOTE_CHARS, formatBytes } from '@/lib/portal-shared'
+import DeleteButton, { ring } from './DeleteButton'
 import { portalApi } from './portalApi'
 import { primaryButton } from './PortalCard'
+import PortalPosts from './PortalPosts'
 import UploadList from './UploadList'
 import { useUploads } from './useUploads'
 
-const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700'
 const shortDate = (v) => new Date(v).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 
 export function FileIcon({ type, className }) {
@@ -19,6 +20,8 @@ export function FileIcon({ type, className }) {
 export default function PortalFiles({ businessName, email, memberId, businesses }) {
   const [files, setFiles] = useState(null)
   const [notes, setNotes] = useState([])
+  const [posts, setPosts] = useState([])
+  const [view, setView] = useState('files')
   const [folder, setFolder] = useState('photos')
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
@@ -29,6 +32,7 @@ export default function PortalFiles({ businessName, email, memberId, businesses 
       const data = await portalApi('/api/portal/files')
       setFiles(data.files)
       setNotes(data.notes)
+      setPosts(data.posts)
       setError('')
     } catch (err) {
       if (err.status === 401) window.location.reload()
@@ -37,14 +41,17 @@ export default function PortalFiles({ businessName, email, memberId, businesses 
   }, [])
   useEffect(() => { load() }, [load])
 
-  const uploads = useUploads({
+  const uploadApi = {
     start: (body) => portalApi('/api/portal/uploads', 'POST', body),
     finish: async (id) => {
       await portalApi(`/api/portal/uploads/${id}`, 'POST')
       load()
     },
     done: () => portalApi('/api/portal/notify', 'POST').catch(() => {}),
-  })
+  }
+  // Two queues, both kept here so switching tabs never stops an upload.
+  const uploads = useUploads(uploadApi)
+  const postUploads = useUploads(uploadApi)
 
   const shown = useMemo(() => files?.filter((f) => f.folder === folder) || [], [files, folder])
   const folderLabel = FOLDERS.find((f) => f.id === folder).label
@@ -78,11 +85,11 @@ export default function PortalFiles({ businessName, email, memberId, businesses 
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-medium text-zinc-600">Visionary Advance</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight break-words sm:text-3xl">Files for {businessName}</h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight break-words sm:text-3xl">{businessName}</h1>
           {businesses.length > 1 && (
             <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-zinc-700">
               Business
-              <select value={memberId} disabled={uploads.busy} onChange={(e) => openBusiness(e.target.value)} className="min-h-11 max-w-full rounded-lg border border-zinc-400 bg-white px-3 text-base">
+              <select value={memberId} disabled={uploads.busy || postUploads.busy} onChange={(e) => openBusiness(e.target.value)} className="min-h-11 max-w-full rounded-lg border border-zinc-400 bg-white px-3 text-base">
                 {businesses.map((b) => <option key={b.memberId} value={b.memberId}>{b.name}</option>)}
               </select>
             </label>
@@ -95,6 +102,23 @@ export default function PortalFiles({ businessName, email, memberId, businesses 
 
       {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 px-4 py-3 text-red-800">{error}</p>}
 
+      <nav aria-label="Sections" className="mt-6 flex gap-6 border-b border-zinc-300">
+        {[['files', 'Files'], ['posts', 'Google posts']].map(([id, label]) => (
+          <button
+            key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}
+            className={`-mb-px min-h-12 border-b-2 px-1 text-lg font-medium cursor-pointer ${ring} ${view === id ? 'border-teal-700 text-teal-800' : 'border-transparent text-zinc-700 hover:border-zinc-400'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {/* Hidden, not removed: a half-written post survives a look at the files. */}
+      <div hidden={view !== 'posts'}>
+        {files !== null && <PortalPosts posts={posts} uploads={postUploads} act={act} reload={load} />}
+      </div>
+
+      <div hidden={view !== 'files'}>
       <nav aria-label="Folders" className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {FOLDERS.map((f) => {
           const count = files?.filter((x) => x.folder === f.id).length || 0
@@ -158,25 +182,8 @@ export default function PortalFiles({ businessName, email, memberId, businesses 
         onAdd={async (body) => { await portalApi('/api/portal/notes', 'POST', { body }); load() }}
         onDelete={(id) => act(() => portalApi(`/api/portal/notes?id=${id}`, 'DELETE'))}
       />
+      </div>
     </main>
-  )
-}
-
-/** Delete with a second tap instead of a browser dialog. */
-function DeleteButton({ label, onDelete }) {
-  const [asking, setAsking] = useState(false)
-  if (asking) {
-    return (
-      <span className="flex items-center gap-1 text-sm">
-        <button type="button" autoFocus onClick={onDelete} className={`min-h-11 rounded px-2 font-semibold text-red-700 underline cursor-pointer ${ring}`}>Delete</button>
-        <button type="button" onClick={() => setAsking(false)} className={`min-h-11 rounded px-2 underline cursor-pointer ${ring}`}>Keep</button>
-      </span>
-    )
-  }
-  return (
-    <button type="button" onClick={() => setAsking(true)} aria-label={`Delete ${label}`} className={`grid h-11 w-11 place-items-center rounded text-zinc-600 hover:text-red-700 cursor-pointer ${ring}`}>
-      <Trash2 className="h-4.5 w-4.5" aria-hidden />
-    </button>
   )
 }
 

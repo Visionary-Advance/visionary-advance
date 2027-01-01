@@ -8,6 +8,7 @@ import { Download, Trash2, Upload } from 'lucide-react'
 import { devopsApi as adminApi } from '@/Components/Admin/DevOps/api'
 import { Button, inputClass } from '@/Components/Admin/ui'
 import { FileIcon } from '@/Components/Portal/PortalFiles'
+import BusinessPosts from './BusinessPosts'
 import UploadList from '@/Components/Portal/UploadList'
 import { useUploads } from '@/Components/Portal/useUploads'
 import { FOLDERS, formatBytes } from '@/lib/portal-shared'
@@ -97,10 +98,11 @@ export default function BusinessFiles({ businessId, businessName, contacts = [] 
 
   const files = data?.files || []
   const notes = data?.notes || []
+  const posts = data?.posts || []
   const members = data?.members || []
   const shown = folder === 'all' ? files : files.filter((f) => f.folder === folder)
   const selected = files.filter((f) => picked.has(f.id))
-  const newCount = [...files, ...notes].filter((x) => !x.seen_at).length
+  const newCount = [...files, ...notes, ...posts].filter((x) => !x.seen_at || x.photos?.some((f) => !f.seen_at)).length
   const toggle = (id) => setPicked((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n })
   const invited = new Set(members.map((m) => m.email))
   const suggestions = contacts.filter((c) => c.email && !invited.has(c.email.toLowerCase()))
@@ -169,6 +171,14 @@ export default function BusinessFiles({ businessId, businessName, contacts = [] 
               ))}
             </ul>
           )}
+
+          <BusinessPosts
+            posts={posts} busy={busy}
+            onCopy={(text) => run('copy', () => navigator.clipboard.writeText(text), 'Text copied.')}
+            onDownload={(p) => run('zip', () => downloadZip(p.photos, `${businessName} ${p.title} photos.zip`.replace(/[\\/:*?"<>|]/g, '')))}
+            onPosted={(p, posted, url) => run('posted', () => adminApi(`${base}/posts`, { method: 'PATCH', body: { id: p.id, posted, url } }), posted ? 'Marked as posted. The client can see it in their portal.' : '')}
+            onDelete={(p) => run('delete', () => adminApi(`${base}/posts?id=${p.id}`, { method: 'DELETE' }))}
+          />
 
           {notes.length > 0 && (
             <div className="mt-6">
